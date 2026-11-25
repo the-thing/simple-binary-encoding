@@ -21,6 +21,8 @@ import dto_test.KeywordsEncoder;
 import dto_test.MessageHeaderDecoder;
 import dto_test.MessageHeaderEncoder;
 import extension.*;
+import min_values.MinValuesDecoder;
+import min_values.MinValuesDto;
 import org.agrona.ExpandableArrayBuffer;
 import org.agrona.MutableDirectBuffer;
 import org.junit.jupiter.api.Test;
@@ -272,6 +274,72 @@ public class DtoTest
         encodedLength = CustomCarDto.encodeWithHeaderWith(car, inputBuffer, 0);
         computedLength = car.computeEncodedLength() + CustomMessageHeaderEncoder.ENCODED_LENGTH;
         assertEquals(encodedLength, computedLength);
+    }
+
+    @Test
+    void shouldEncodeAndDecodeCarWithDefaultPrice()
+    {
+        final ExpandableArrayBuffer inputBuffer = new ExpandableArrayBuffer();
+        final ExpandableArrayBuffer outputBuffer = new ExpandableArrayBuffer();
+
+        final CarDto inputCar = new CarDto();
+        final int inputEncodedLength = CarDto.encodeWithHeaderWith(inputCar, inputBuffer, 0);
+
+        final CarDto outputCar = new CarDto();
+        final CarDecoder carDecoder = new CarDecoder();
+        carDecoder.wrapAndApplyHeader(inputBuffer, 0, new extension.MessageHeaderDecoder());
+        CarDto.decodeWith(carDecoder, outputCar);
+        final int outputEncodedLength = CarDto.encodeWithHeaderWith(outputCar, outputBuffer, 0);
+
+        assertEquals(inputEncodedLength, outputEncodedLength);
+        assertEquals(inputCar.toString(), outputCar.toString());
+        assertEquals(0, inputBuffer.compareTo(outputBuffer));
+        assertEquals(-8446744073709551616L, inputCar.price());
+        assertEquals(-8446744073709551616L, outputCar.price());
+    }
+
+    @Test
+    void shouldEncodeAndDecodeEmptyCarDefaultPerformanceFigures()
+    {
+        final ExpandableArrayBuffer inputBuffer = new ExpandableArrayBuffer();
+        final ExpandableArrayBuffer outputBuffer = new ExpandableArrayBuffer();
+
+        final CarDto inputCar = new CarDto();
+        inputCar.performanceFigures().add(new CarDto.PerformanceFiguresDto());
+        final int inputEncodedLength = CarDto.encodeWithHeaderWith(inputCar, inputBuffer, 0);
+
+        final CarDto outputCar = new CarDto();
+        final CarDecoder carDecoder = new CarDecoder();
+        carDecoder.wrapAndApplyHeader(inputBuffer, 0, new extension.MessageHeaderDecoder());
+        CarDto.decodeWith(carDecoder, outputCar);
+        final int outputEncodedLength = CarDto.encodeWithHeaderWith(outputCar, outputBuffer, 0);
+
+        assertEquals(inputEncodedLength, outputEncodedLength);
+        assertEquals(inputCar.toString(), outputCar.toString());
+        assertEquals(0, inputBuffer.compareTo(outputBuffer));
+        assertEquals(1, inputCar.performanceFigures().size());
+        assertEquals(90, inputCar.performanceFigures().get(0).octaneRating());
+        assertEquals(1, outputCar.performanceFigures().size());
+        assertEquals(90, outputCar.performanceFigures().get(0).octaneRating());
+    }
+
+    @Test
+    void shouldEncodeAndDecodeEmptyMinValues()
+    {
+        final ExpandableArrayBuffer inputBuffer = new ExpandableArrayBuffer();
+        final ExpandableArrayBuffer outputBuffer = new ExpandableArrayBuffer();
+
+        final MinValuesDto inputMinValues = new MinValuesDto();
+        final int inputEncodedLength = MinValuesDto.encodeWithHeaderWith(inputMinValues, inputBuffer, 0);
+
+        final MinValuesDto outputMinValues = new MinValuesDto();
+        final MinValuesDecoder minValuesDecoder = new MinValuesDecoder();
+        minValuesDecoder.wrapAndApplyHeader(inputBuffer, 0, new min_values.MessageHeaderDecoder());
+        MinValuesDto.decodeWith(minValuesDecoder, outputMinValues);
+        final int outputEncodedLength = MinValuesDto.encodeWithHeaderWith(outputMinValues, outputBuffer, 0);
+
+        assertEquals(inputEncodedLength, outputEncodedLength);
+        assertEquals(outputMinValues.toString(), inputMinValues.toString());
     }
 
     private static int encodeCar(final MutableDirectBuffer buffer, final int offset)

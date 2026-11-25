@@ -353,6 +353,107 @@ public class Types
     }
 
     /**
+     * Append a primitive value as a Java source literal or constant expression to a {@link StringBuilder}.
+     *
+     * @param primitiveType the primitive type that determines how the value is rendered.
+     * @param value         the primitive value to append.
+     * @param sb            the builder to append the Java source representation to.
+     * @throws IllegalArgumentException if the primitive type is not supported.
+     */
+    public static void appendAsJavaSourceString(final PrimitiveType primitiveType, final PrimitiveValue value,
+        final StringBuilder sb)
+    {
+        switch (primitiveType)
+        {
+            case CHAR:
+            case INT8:
+                sb.append((byte)value.longValue());
+                break;
+
+            case INT16:
+            case UINT8:
+                sb.append((short)value.longValue());
+                break;
+
+            case INT32:
+            case UINT16:
+                sb.append(value.longValue());
+                break;
+
+            case UINT32:
+            case INT64:
+            case UINT64:
+                sb.append(value.longValue()).append('L');
+                break;
+
+            case FLOAT:
+            {
+                final float floatValue = (float)value.doubleValue();
+
+                if (Float.isNaN(floatValue))
+                {
+                    sb.append("Float.NaN");
+                }
+                else if (floatValue == Float.POSITIVE_INFINITY)
+                {
+                    sb.append("Float.POSITIVE_INFINITY");
+                }
+                else if (floatValue == Float.NEGATIVE_INFINITY)
+                {
+                    sb.append("Float.NEGATIVE_INFINITY");
+                }
+                else if (floatValue == Float.MAX_VALUE)
+                {
+                    sb.append("Float.MAX_VALUE");
+                }
+                else if (floatValue == -Float.MAX_VALUE)
+                {
+                    sb.append("-Float.MAX_VALUE");
+                }
+                else
+                {
+                    sb.append(floatValue).append('f');
+                }
+                break;
+            }
+
+            case DOUBLE:
+            {
+                final double doubleValue = value.doubleValue();
+
+                if (Double.isNaN(doubleValue))
+                {
+                    sb.append("Double.NaN");
+                }
+                else if (doubleValue == Double.POSITIVE_INFINITY)
+                {
+                    sb.append("Double.POSITIVE_INFINITY");
+                }
+                else if (doubleValue == Double.NEGATIVE_INFINITY)
+                {
+                    sb.append("Double.NEGATIVE_INFINITY");
+                }
+                else if (doubleValue == Double.MAX_VALUE)
+                {
+                    sb.append("Double.MAX_VALUE");
+                }
+                else if (doubleValue == -Double.MAX_VALUE)
+                {
+                    sb.append("-Double.MAX_VALUE");
+                }
+                else
+                {
+                    sb.append(doubleValue);
+                }
+                break;
+            }
+
+            default:
+                throw new IllegalArgumentException("Unsupported PrimitiveType: " + primitiveType);
+        }
+    }
+
+    /**
      * Escape a string for use in a JSON string.
      *
      * @param str    the string to escape

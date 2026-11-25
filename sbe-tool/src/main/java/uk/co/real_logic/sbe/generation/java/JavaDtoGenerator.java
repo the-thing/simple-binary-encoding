@@ -17,6 +17,7 @@
 package uk.co.real_logic.sbe.generation.java;
 
 import uk.co.real_logic.sbe.PrimitiveType;
+import uk.co.real_logic.sbe.PrimitiveValue;
 import uk.co.real_logic.sbe.generation.CodeGenerator;
 import uk.co.real_logic.sbe.generation.Generators;
 import uk.co.real_logic.sbe.ir.Encoding;
@@ -26,6 +27,7 @@ import uk.co.real_logic.sbe.ir.Token;
 import org.agrona.LangUtil;
 import org.agrona.Verify;
 import org.agrona.generation.DynamicPackageOutputManager;
+import uk.co.real_logic.sbe.otf.Types;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -1527,8 +1529,22 @@ public class JavaDtoGenerator implements CodeGenerator
             formattedPropertyName
         );
 
-        classBuilder.appendField()
-            .append(indent).append("private ").append(typeName).append(" ").append(fieldName).append(";\n");
+        final StringBuilder fieldBuilder = classBuilder.appendField().append(indent).append("private ").append(
+            typeName).append(" ").append(fieldName);
+
+        final PrimitiveValue minValue = typeToken.encoding().minValue();
+        final PrimitiveValue.Representation representation = minValue == null ? null : minValue.representation();
+        final boolean longNeedsNewDefault = PrimitiveValue.Representation.LONG == representation &&
+            (typeToken.encoding().primitiveType() == PrimitiveType.UINT64 ?
+            Long.compareUnsigned(minValue.longValue(), 0L) > 0 : minValue.longValue() > 0L);
+
+        if (longNeedsNewDefault || PrimitiveValue.Representation.DOUBLE == representation && 0.0 < minValue.doubleValue())
+        {
+            fieldBuilder.append(" = ");
+            Types.appendAsJavaSourceString(typeToken.encoding().primitiveType(), minValue, fieldBuilder);
+        }
+
+        fieldBuilder.append(";\n");
 
         classBuilder.appendPublic().append("\n")
             .append(generateDocumentation(indent, fieldToken))

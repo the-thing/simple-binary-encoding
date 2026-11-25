@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe"
+                   package="min_values"
+                   id="1"
+                   version="1"
+                   semanticVersion="1.0"
+                   description="Example schema which extends baseline schema.">
+    <types>
+        <composite name="messageHeader" description="Message identifiers and length of message root.">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="templateId" primitiveType="uint16"/>
+            <type name="schemaId" primitiveType="uint16"/>
+            <type name="version" primitiveType="uint16"/>
+        </composite>
+        <type name="defaultChar" primitiveType="char"/>
+        <type name="minChar" primitiveType="char" minValue=" "/>
+        <type name="maxChar" primitiveType="char" minValue="~"/>
+        <type name="defaultInt8" primitiveType="int8"/>
+        <type name="minInt8" primitiveType="int8" minValue="-128"/>
+        <type name="maxInt8" primitiveType="int8" minValue="127"/>
+        <type name="defaultUInt8" primitiveType="uint8"/>
+        <type name="minUInt8" primitiveType="uint8" minValue="0"/>
+        <type name="maxUInt8" primitiveType="uint8" minValue="254"/>
+        <type name="defaultInt16" primitiveType="int16"/>
+        <type name="minInt16" primitiveType="int16" minValue="-32768"/>
+        <type name="maxInt16" primitiveType="int16" minValue="32767"/>
+        <type name="defaultUInt16" primitiveType="uint16"/>
+        <type name="minUInt16" primitiveType="uint16" minValue="0"/>
+        <type name="maxUInt16" primitiveType="uint16" minValue="65534"/>
+        <type name="defaultInt32" primitiveType="int32"/>
+        <type name="minInt32" primitiveType="int32" minValue="-2147483648"/>
+        <type name="maxInt32" primitiveType="int32" minValue="2147483647"/>
+        <type name="defaultUInt32" primitiveType="uint32"/>
+        <type name="minUInt32" primitiveType="uint32" minValue="0"/>
+        <type name="maxUInt32" primitiveType="uint32" minValue="4294967294"/>
+        <type name="defaultInt64" primitiveType="int64"/>
+        <type name="minInt64" primitiveType="int64" minValue="-9223372036854775808"/>
+        <type name="maxInt64" primitiveType="int64" minValue="9223372036854775807"/>
+        <type name="defaultUInt64" primitiveType="uint64"/>
+        <type name="minUInt64" primitiveType="uint64" minValue="0"/>
+        <type name="maxUInt64" primitiveType="uint64" minValue="18446744073709551614"/>
+        <type name="defaultFloat" primitiveType="float"/>
+        <type name="minFloat" primitiveType="float" minValue="-3.4028235E38"/>
+        <type name="maxFloat" primitiveType="float" minValue="3.4028235E38"/>
+        <type name="minusInfinityFloat" primitiveType="float" minValue="-Infinity"/>
+        <type name="infinityFloat" primitiveType="float" minValue="Infinity"/>
+        <type name="defaultDouble" primitiveType="double"/>
+        <type name="minDouble" primitiveType="double" minValue="-1.7976931348623157E308"/>
+        <type name="maxDouble" primitiveType="double" minValue="1.7976931348623157E308"/>
+        <type name="minusInfinityDouble" primitiveType="double" minValue="-Infinity"/>
+        <type name="infinityDouble" primitiveType="double" minValue="Infinity"/>
+    </types>
+    <sbe:message name="MinValues" id="1" description="Different types of min values">
+        <field name="defaultChar" id="0" type="defaultChar"/>
+        <field name="minChar" id="1" type="minChar"/>
+        <field name="maxChar" id="2" type="maxChar"/>
+        <field name="defaultInt8" id="10" type="defaultInt8"/>
+        <field name="minInt8" id="11" type="minInt8"/>
+        <field name="maxInt8" id="12" type="maxInt8"/>
+        <field name="defaultUInt8" id="20" type="defaultUInt8"/>
+        <field name="minUInt8" id="21" type="minUInt8"/>
+        <field name="maxUInt8" id="22" type="maxUInt8"/>
+        <field name="defaultInt16" id="30" type="defaultInt16"/>
+        <field name="minInt16" id="31" type="minInt16"/>
+        <field name="maxInt16" id="32" type="maxInt16"/>
+        <field name="defaultUInt16" id="40" type="defaultUInt16"/>
+        <field name="minUInt16" id="41" type="minUInt16"/>
+        <field name="maxUInt16" id="42" type="maxUInt16"/>
+        <field name="defaultInt32" id="50" type="defaultInt32"/>
+        <field name="minInt32" id="51" type="minInt32"/>
+        <field name="maxInt32" id="52" type="maxInt32"/>
+        <field name="defaultUInt32" id="60" type="defaultUInt32"/>
+        <field name="minUInt32" id="61" type="minUInt32"/>
+        <field name="maxUInt32" id="62" type="maxUInt32"/>
+        <field name="defaultInt64" id="70" type="defaultInt64"/>
+        <field name="minInt64" id="71" type="minInt64"/>
+        <field name="maxInt64" id="72" type="maxInt64"/>
+        <field name="defaultUInt64" id="80" type="defaultUInt64"/>
+        <field name="minUInt64" id="81" type="minUInt64"/>
+        <field name="maxUInt64" id="82" type="maxUInt64"/>
+        <field name="defaultFloat" id="90" type="defaultFloat"/>
+        <field name="minFloat" id="91" type="minFloat"/>
+        <field name="maxFloat" id="92" type="maxFloat"/>
+        <field name="minusInfinityFloat" id="93" type="minusInfinityFloat"/>
+        <field name="infinityFloat" id="94" type="infinityFloat"/>
+        <field name="defaultDouble" id="100" type="defaultDouble"/>
+        <field name="minDouble" id="101" type="minDouble"/>
+        <field name="maxDouble" id="102" type="maxDouble"/>
+        <field name="minusInfinityDouble" id="95" type="minusInfinityDouble"/>
+        <field name="infinityDouble" id="96" type="infinityDouble"/>
+    </sbe:message>
+</sbe:messageSchema>
