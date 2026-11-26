@@ -274,6 +274,27 @@ public class DtoTest
         assertEquals(encodedLength, computedLength);
     }
 
+    @Test
+    void shouldEncodeAndDecodeCarWithoutOptionalCompositeType()
+    {
+        final ExpandableArrayBuffer inputBuffer = new ExpandableArrayBuffer();
+        final ExpandableArrayBuffer outputBuffer = new ExpandableArrayBuffer();
+
+        final CarDto inputCar = new CarDto();
+        inputCar.price(Long.parseUnsignedLong("10000000000000000000"));
+        final int inputEncodedLength = CarDto.encodeWithHeaderWith(inputCar, inputBuffer, 0);
+
+        final CarDto outputCar = new CarDto();
+        final CarDecoder carDecoder = new CarDecoder();
+        carDecoder.wrapAndApplyHeader(inputBuffer, 0, new extension.MessageHeaderDecoder());
+        CarDto.decodeWith(carDecoder, outputCar);
+        final int outputEncodedLength = CarDto.encodeWithHeaderWith(outputCar, outputBuffer, 0);
+
+        assertEquals(inputEncodedLength, outputEncodedLength);
+        assertEquals(inputCar.toString(), outputCar.toString());
+        assertEquals(0, inputBuffer.compareTo(outputBuffer));
+    }
+
     private static int encodeCar(final MutableDirectBuffer buffer, final int offset)
     {
         final CarEncoder car = new CarEncoder();

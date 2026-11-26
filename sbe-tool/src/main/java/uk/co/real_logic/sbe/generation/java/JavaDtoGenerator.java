@@ -1125,10 +1125,26 @@ public class JavaDtoGenerator implements CodeGenerator
         final String propertyName = fieldToken.name();
         final String formattedPropertyName = formatPropertyName(propertyName);
         final String typeName = formatDtoClassName(typeToken.applicableTypeName());
+        final String invocation = generateComplexPropertyEncodeWithInvocation(typeName, formattedPropertyName);
 
-        sb.append(indent).append(typeName).append(".encodeWith(encoder.")
-            .append(formattedPropertyName).append("(), dto.")
-            .append(formattedPropertyName).append("());\n");
+        if (fieldToken.isOptionalEncoding())
+        {
+            sb.append(indent).append("if (dto.").append(formattedPropertyName).append("() != null)\n");
+            sb.append(indent).append("{\n");
+            sb.append(indent).append(INDENT).append(invocation).append('\n');
+            sb.append(indent).append("}\n");
+        } else {
+            sb.append(indent).append(invocation).append('\n');
+        }
+    }
+
+    private String generateComplexPropertyEncodeWithInvocation(String typeName, String formattedPropertyName)
+    {
+        final StringBuilder sb = new StringBuilder();
+        sb.append(typeName).append(".encodeWith(encoder.");
+        sb.append(formattedPropertyName).append("(), dto.");
+        sb.append(formattedPropertyName).append("());");
+        return sb.toString();
     }
 
     private void generateGroupsEncodeWith(
@@ -1282,9 +1298,14 @@ public class JavaDtoGenerator implements CodeGenerator
         final String formattedPropertyName = formatPropertyName(propertyName);
         final String fieldName = formatFieldName(propertyName);
 
-        classBuilder.appendField()
-            .append(indent).append("private ").append(typeName).append(" ").append(fieldName)
-            .append(" = new ").append(typeName).append("();\n");
+        final StringBuilder fieldBuilder = classBuilder.appendField().append(indent).append("private ").append(
+            typeName).append(" ").append(fieldName);
+
+        if (!fieldToken.isOptionalEncoding()) {
+            fieldBuilder.append(" = new ").append(typeName).append("()");
+        }
+
+        fieldBuilder.append(";\n");
 
         classBuilder.appendPublic().append("\n")
             .append(generateDocumentation(indent, fieldToken))
