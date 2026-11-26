@@ -160,17 +160,20 @@ public class DtoTest
         final CarDto car = new CarDto();
 
         // UINT64 [0, 18446744073709551614] (implicit, implicit)
+        car.serialNumber(CarEncoder.serialNumberNullValue());
         car.serialNumber(0L);
         car.serialNumber(Long.MAX_VALUE);
         car.serialNumber(Long.parseUnsignedLong("18446744073709551614"));
 
         // UINT64 / Kilometers [0, 150000000] (implicit, explicit)
+        car.mileage(CarEncoder.mileageNullValue());
         car.mileage(0L);
         car.mileage(10L);
         car.mileage(149999999L);
         car.mileage(150000000L);
 
         // UINT64 / Cents  [10000000000000000000, 15000000000000000000] (explicit, explicit)
+        car.price(CarEncoder.priceNullValue());
         car.price(Long.parseUnsignedLong("10000000000000000000"));
         car.price(Long.parseUnsignedLong("10000000000000000001"));
         car.price(Long.parseUnsignedLong("14999999999999999999"));
@@ -182,19 +185,14 @@ public class DtoTest
     {
         final CarDto car = new CarDto();
 
-        // UINT64 [0, 18446744073709551614] (implicit, implicit)
-        assertThrows(IllegalArgumentException.class, () -> car.serialNumber(CarEncoder.serialNumberNullValue()));
-
         // UINT64 / Kilometers [0, 150000000] (implicit, explicit)
         assertThrows(IllegalArgumentException.class, () -> car.mileage(150000001L));
         assertThrows(IllegalArgumentException.class, () -> car.mileage(Long.parseUnsignedLong("18446744073709551614")));
-        assertThrows(IllegalArgumentException.class, () -> car.mileage(Long.parseUnsignedLong("18446744073709551615")));
 
         // UINT64 / Cents  [10000000000000000000, 15000000000000000000] (explicit, explicit)
         assertThrows(IllegalArgumentException.class, () -> car.price(Long.parseUnsignedLong("9999999999999999999")));
         assertThrows(IllegalArgumentException.class, () -> car.price(Long.parseUnsignedLong("15000000000000000001")));
         assertThrows(IllegalArgumentException.class, () -> car.price(Long.parseUnsignedLong("18446744073709551614")));
-        assertThrows(IllegalArgumentException.class, () -> car.price(Long.parseUnsignedLong("18446744073709551615")));
     }
 
     @Test
@@ -277,6 +275,27 @@ public class DtoTest
     }
 
     @Test
+    void shouldEncodeAndDecodeCarWithNullEngine()
+    {
+        final ExpandableArrayBuffer inputBuffer = new ExpandableArrayBuffer();
+        final ExpandableArrayBuffer outputBuffer = new ExpandableArrayBuffer();
+
+        final CarDto inputCar = new CarDto();
+        inputCar.engine(null);
+        final int inputEncodedLength = CarDto.encodeWithHeaderWith(inputCar, inputBuffer, 0);
+
+        final CarDto outputCar = new CarDto();
+        final CarDecoder carDecoder = new CarDecoder();
+        carDecoder.wrapAndApplyHeader(inputBuffer, 0, new extension.MessageHeaderDecoder());
+        CarDto.decodeWith(carDecoder, outputCar);
+        final int outputEncodedLength = CarDto.encodeWithHeaderWith(outputCar, outputBuffer, 0);
+
+        assertEquals(inputEncodedLength, outputEncodedLength);
+        assertEquals(inputCar.toString(), outputCar.toString());
+        assertEquals(0, inputBuffer.compareTo(outputBuffer));
+    }
+
+    @Test
     void shouldEncodeAndDecodeCarWithDefaultPrice()
     {
         final ExpandableArrayBuffer inputBuffer = new ExpandableArrayBuffer();
@@ -294,8 +313,8 @@ public class DtoTest
         assertEquals(inputEncodedLength, outputEncodedLength);
         assertEquals(inputCar.toString(), outputCar.toString());
         assertEquals(0, inputBuffer.compareTo(outputBuffer));
-        assertEquals(-8446744073709551616L, inputCar.price());
-        assertEquals(-8446744073709551616L, outputCar.price());
+        assertEquals(-1L, inputCar.price());
+        assertEquals(-1L, outputCar.price());
     }
 
     @Test
@@ -318,9 +337,9 @@ public class DtoTest
         assertEquals(inputCar.toString(), outputCar.toString());
         assertEquals(0, inputBuffer.compareTo(outputBuffer));
         assertEquals(1, inputCar.performanceFigures().size());
-        assertEquals(90, inputCar.performanceFigures().get(0).octaneRating());
+        assertEquals(255, inputCar.performanceFigures().get(0).octaneRating());
         assertEquals(1, outputCar.performanceFigures().size());
-        assertEquals(90, outputCar.performanceFigures().get(0).octaneRating());
+        assertEquals(255, outputCar.performanceFigures().get(0).octaneRating());
     }
 
     @Test

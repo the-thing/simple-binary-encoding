@@ -1529,22 +1529,10 @@ public class JavaDtoGenerator implements CodeGenerator
             formattedPropertyName
         );
 
-        final StringBuilder fieldBuilder = classBuilder.appendField().append(indent).append("private ").append(
-            typeName).append(" ").append(fieldName);
-
-        final PrimitiveValue minValue = typeToken.encoding().minValue();
-        final PrimitiveValue.Representation representation = minValue == null ? null : minValue.representation();
-        final boolean longNeedsNewDefault = PrimitiveValue.Representation.LONG == representation &&
-            (typeToken.encoding().primitiveType() == PrimitiveType.UINT64 ?
-            Long.compareUnsigned(minValue.longValue(), 0L) > 0 : minValue.longValue() > 0L);
-
-        if (longNeedsNewDefault || PrimitiveValue.Representation.DOUBLE == representation && 0.0 < minValue.doubleValue())
-        {
-            fieldBuilder.append(" = ");
-            Types.appendAsJavaSourceString(typeToken.encoding().primitiveType(), minValue, fieldBuilder);
-        }
-
-        fieldBuilder.append(";\n");
+        classBuilder.appendField().append(indent).append("private ")
+            .append(typeName).append(" ").append(fieldName).append(" = ")
+            .append(decoderClassName).append('.').append(formattedPropertyName).append("NullValue()")
+            .append(";\n");
 
         classBuilder.appendPublic().append("\n")
             .append(generateDocumentation(indent, fieldToken))
@@ -1598,20 +1586,15 @@ public class JavaDtoGenerator implements CodeGenerator
             .append(typeName).append(" value)\n")
             .append(indent).append("{\n");
 
-        final boolean allowsNull = fieldToken.isOptionalEncoding();
-
-        if (allowsNull)
-        {
-            validateBuilder.append(indent).append(INDENT)
-                .append("if (value == ")
-                .append(decoderClassName).append(".").append(formattedPropertyName).append("NullValue())\n")
-                .append(indent).append(INDENT)
-                .append("{\n")
-                .append(indent).append(INDENT).append(INDENT)
-                .append("return;\n")
-                .append(indent).append(INDENT)
-                .append("}\n\n");
-        }
+        validateBuilder.append(indent).append(INDENT)
+            .append("if (value == ")
+            .append(decoderClassName).append(".").append(formattedPropertyName).append("NullValue())\n")
+            .append(indent).append(INDENT)
+            .append("{\n")
+            .append(indent).append(INDENT).append(INDENT)
+            .append("return;\n")
+            .append(indent).append(INDENT)
+            .append("}\n\n");
 
         if (mustPreventLesser)
         {
