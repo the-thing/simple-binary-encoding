@@ -93,16 +93,27 @@ public class EnumType extends Type
                     throw new IllegalArgumentException("illegal encodingType for enum " + encodingTypeStr);
                 }
 
-                encodedDataType = new EncodedDataType(encodingTypeNode);
+                final String primitiveTypeValue = getAttributeValue(encodingTypeNode, "primitiveType");
+                final PrimitiveType primitiveType = PrimitiveType.get(primitiveTypeValue);
 
-                if (encodedDataType.length() != 1)
+                switch (primitiveType)
                 {
-                    throw new IllegalArgumentException(
-                        "illegal encodingType for enum " + encodingTypeStr + " length not equal to 1");
-                }
+                    case CHAR, UINT8, INT8, UINT16, INT16, INT32:
+                        encodedDataType = new EncodedDataType(encodingTypeNode);
 
-                encodingType = encodedDataType.primitiveType();
-                encodingTypePresence = encodedDataType.presence();
+                        if (encodedDataType.length() != 1)
+                        {
+                            throw new IllegalArgumentException(
+                                "illegal encodingType for enum " + encodingTypeStr + " length not equal to 1");
+                        }
+
+                        encodingType = encodedDataType.primitiveType();
+                        encodingTypePresence = encodedDataType.presence();
+                        break;
+                    default:
+                        throw new IllegalArgumentException(
+                            "illegal enum encodingType: " + encodingTypeStr + ", primitiveType: " + primitiveType);
+                }
         }
 
         final String nullValueStr = getAttributeValueOrNull(node, "nullValue");

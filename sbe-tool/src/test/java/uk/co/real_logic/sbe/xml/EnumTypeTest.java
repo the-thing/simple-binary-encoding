@@ -300,6 +300,17 @@ class EnumTypeTest
         }
     }
 
+    @Test
+    void shouldThrowExceptionWhenUnderlyingTypeIsNotSupported() throws IOException
+    {
+        try (InputStream in = Tests.getLocalResource("enum-invalid-type-schema.xml"))
+        {
+            final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                    () -> parse(in, ParserOptions.builder().suppressOutput(true).build()));
+            assertEquals("illegal enum encodingType: id64, primitiveType: INT64", exception.getMessage());
+        }
+    }
+
     private static Map<String, Type> parseTestXmlWithMap(final String xPathExpr, final String xml)
         throws ParserConfigurationException, XPathExpressionException, IOException, SAXException
     {
